@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Chess Arena - Pro Dark Edition</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #121212, #1a1a1a, #242424);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        button,
+        input,
+        select {
+            font-family: 'Inter', sans-serif;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .panel {
+            width: min(95vw, 550px);
+            background: #1e1e1e;
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            border: 1px solid #2d2d2d;
+        }
+
+        .panel h1 {
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .panel h1 span {
+            color: #ca9b52;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section h3 {
+            margin-bottom: 12px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #aaa;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            background: #2a2a2a;
+            font-size: 15px;
+            margin-bottom: 14px;
+            color: #fff;
+            border: 1px solid #3d3d3d;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #ca9b52;
+        }
+
+        .diff-buttons,
+        .color-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .diff-buttons {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .diff-buttons button,
+        .color-buttons button {
+            padding: 14px 10px;
+            border-radius: 12px;
+            background: #2a2a2a;
+            color: #ccc;
+            font-weight: 700;
+            font-size: 13px;
+            border: 1px solid #3d3d3d;
+        }
+
+        .diff-buttons button.active,
+        .color-buttons button.active {
+            background: #ca9b52;
+            color: #121212;
+            border-color: #ca9b52;
+            box-shadow: 0 0 15px rgba(202, 155, 82, 0.3);
+        }
+
+        .main-btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 14px;
+            background: #ca9b52;
+            color: #121212;
+            font-size: 16px;
+            font-weight: 800;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(202, 155, 82, 0.2);
+        }
+
+        .second-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            background: #2a2a2a;
+            color: #fff;
+            font-weight: 700;
+            margin-top: 12px;
+            border: 1px solid #3d3d3d;
+        }
+
+        /* GAMEPLAY VIEW */
+        #game {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 10px;
+        }
+
+        .wrapper {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .board-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+        }
+
+        #topbar {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card {
+            background: #1e1e1e;
+            padding: 16px 24px;
+            border-radius: 14px;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            border: 1px solid #2d2d2d;
+            color: #fff;
+        }
+
+        #status {
+            flex-grow: 1;
+            text-align: center;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            border-left: 4px solid #ca9b52;
+        }
+
+        #board {
+            width: min(90vw, 640px);
+            aspect-ratio: 1/1;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 8px solid #2d2d2d;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            background: #2d2d2d;
+        }
+
+        .square {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .light {
+            background: #b5906d;
+        }
+
+        .dark {
+            background: #4a3222;
+        }
+
+        /* Variasi Warna Papan Catur Premium Gelap */
+        .light.theme-dark {
+            background: #e2e4e6;
+        }
+
+        .dark.theme-dark {
+            background: #3b3f43;
+        }
+
+        .piece {
+            font-size: clamp(32px, 6vw, 54px);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            z-index: 2;
+            user-select: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .white-piece {
+            color: #ffffff;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+        }
+
+        .black-piece {
+            color: #111111;
+            filter: drop-shadow(0 2px 2px rgba(255, 255, 255, 0.2));
+        }
+
+        .selected {
+            background-color: rgba(202, 155, 82, 0.45) !important;
+        }
+
+        .selected .piece {
+            transform: scale(1.15);
+        }
+
+        .highlight-move {
+            position: relative;
+        }
+
+        .highlight-move::after {
+            content: "";
+            width: 18px;
+            height: 18px;
+            background: rgba(40, 212, 112, 0.7);
+            border-radius: 50%;
+            position: absolute;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .highlight-capture {
+            background-color: rgba(224, 76, 76, 0.4) !important;
+        }
+
+        .side {
+            width: 340px;
+            max-width: 100%;
+            background: #1e1e1e;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid #2d2d2d;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .side h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            border-bottom: 1px solid #2d2d2d;
+            padding-bottom: 10px;
+        }
+
+        #history {
+            height: 280px;
+            overflow-y: auto;
+            background: #161616;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 14px;
+            font-family: monospace;
+            color: #bbb;
+            border: 1px solid #2d2d2d;
+        }
+
+        .history-line {
+            display: grid;
+            grid-template-columns: 40px 1fr 1fr;
+            padding: 4px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .history-line:nth-child(odd) {
+            background: #1a1a1a;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .restart {
+            background: #ca9b52;
+            color: #121212;
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 800;
+        }
+
+        .menu-btn {
+            background: #2a2a2a;
+            color: #fff;
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            border: 1px solid #3d3d3d;
+        }
+
+        /* POPUP CUSTOM OVERLAY */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-card {
+            background: #1e1e1e;
+            width: min(90vw, 460px);
+            border-radius: 24px;
+            padding: 35px;
+            text-align: center;
+            border: 2px solid #ca9b52;
+            box-shadow: 0 20px 50px rgba(202, 155, 82, 0.15);
+            transform: scale(1);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-card h2 {
+            font-size: 28px;
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .modal-card p {
+            color: #aaa;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        .modal-card .winner-announce {
+            font-size: 20px;
+            color: #ca9b52;
+            font-weight: 800;
+            margin-bottom: 25px;
+            background: rgba(202, 155, 82, 0.1);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-buttons button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .btn-gold {
+            background: #ca9b52;
+            color: #121212;
+            font-weight: 800;
+        }
+
+        .btn-dark-ui {
+            background: #2a2a2a;
+            color: #fff;
+            border: 1px solid #3d3d3d;
+        }
+
+        /* LEADERBOARD VIEW */
+        #leaderboardView {
+            color: #fff;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #3d3d3d;
+        }
+
+        .leaderboard-table th {
+            background: #2a2a2a;
+            color: #ca9b52;
+            font-weight: 700;
+        }
+
+        .leaderboard-container {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #3d3d3d;
+            border-radius: 10px;
+        }
+
+        /* SCROLLBAR CUSTOM */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #161616;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ca9b52;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOBBY / MENU UTAMA -->
+    <div class="panel" id="menu">
+        <h1>♟ Ultimate <span>Chess Arena</span></h1>
+
+        <div class="section">
+            <h3>Profil Pemain</h3>
+            <input id="username" placeholder="Masukkan Nama Anda" value="Player 1">
+            <input id="password" type="password" placeholder="Password (Opsional)">
+        </div>
+
+        <div class="section">
+            <h3>Pilih Warna Anda</h3>
+            <div class="color-buttons">
+                <button class="colorBtn active" data-color="w">Putih (White)</button>
+                <button class="colorBtn" data-color="b">Hitam (Black)</button>
+                <button class="colorBtn" data-color="random">Acak (Random)</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Tingkat Kesulitan AI</h3>
+            <div class="diff-buttons">
+                <button class="diffBtn active" data-diff="easy">Easy</button>
+                <button class="diffBtn" data-diff="medium">Medium</button>
+                <button class="diffBtn" data-diff="hard">Hard</button>
+                <button class="diffBtn" data-diff="impossible">Hell</button>
+            </div>
+        </div>
+
+        <button class="main-btn" id="startBtn">Mulai Pertandingan</button>
+        <button class="second-btn" id="viewLeaderboardBtn">Lihat Leaderboard</button>
+    </div>
+
+    <!-- LEADERBOARD SCREEN -->
+    <div class="panel hidden" id="leaderboardView">
+        <h1>🏆 Arena <span>Leaderboard</span></h1>
+        <div class="leaderboard-container">
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama</th>
+                        <th>Kesulitan</th>
+                        <th>Warna</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <!-- Data dimasukkan via JS -->
+                </tbody>
+            </table>
+        </div>
+        <button class="main-btn" id="backToMenuFromLbBtn">Kembali ke Menu</button>
+    </div>
+
+    <!-- GAME INTERFACE -->
+    <div id="game" class="hidden">
+        <div class="wrapper">
+            <div class="board-wrap">
+                <div id="topbar">
+                    <div id="status" class="card">Giliran: Putih</div>
+                </div>
+                <div id="board"></div>
+            </div>
+
+            <div class="side">
+                <h2>Riwayat Langkah</h2>
+                <div id="history"></div>
+
+                <div class="controls">
+                    <button class="restart" id="restartBtn">Restart</button>
+                    <button class="menu-btn" id="menuBtn">Menu Utama</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP MODAL GAME OVER -->
+    <div class="modal-overlay hidden" id="gameOverModal">
+        <div class="modal-card">
+            <h2>⚔️ PERTANDINGAN SELESAI ⚔️</h2>
+            <p>Pertempuran di atas papan catur telah berakhir.</p>
+            <div class="winner-announce" id="modalWinnerLabel">PUTIH MENANG!</div>
+
+            <div class="modal-buttons">
+                <button class="btn-gold" id="modalPlayAgainBtn">Main Lagi</button>
+                <button class="btn-dark-ui" id="modalLobbyBtn">Kembali ke Setelan</button>
+                <button class="btn-dark-ui" id="modalLbBtn">Cek Leaderboard</button>
+                <button class="btn-dark-ui" id="modalMenuBtn">Menu Utama</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Konstruktor & Global State Global
+        const boardEl = document.getElementById("board");
+        const historyEl = document.getElementById("history");
+        const statusEl = document.getElementById("status");
+        const menu = document.getElementById("menu");
+        const game = document.getElementById("game");
+        const leaderboardView = document.getElementById("leaderboardView");
+        const leaderboardBody = document.getElementById("leaderboardBody");
+
+        // Modal Elements
+        const gameOverModal = document.getElementById("gameOverModal");
+        const modalWinnerLabel = document.getElementById("modalWinnerLabel");
+
+        // Konfigurasi Game State
+        let difficulty = "easy";
+        let playerColorPreference = "w"; // 'w', 'b', atau 'random'
+        let humanColor = "w";           // Warna aktual manusia pada match berjalan
+        let aiColor = "b";              // Warna aktual bot AI pada match berjalan
+        let username = "";
+        let board = [];
+        let currentPlayer = "w";
+        let selected = null;
+        let gameOver = false;
+        let moveHistoryData = [];
+        let fullMoveCount = 1;
+
+        // Unicode Simbol Bidak Catur Tradisional
+        const symbols = {
+            wp: "♙", wr: "♖", wn: "♘", wb: "♗", wq: "♕", wk: "♔",
+            bp: "♟", br: "♜", bn: "♞", bb: "♝", bq: "♛", bk: "♚"
+        };
+
+        // Matriks Skor Posisi Bidak untuk Algoritma Evaluasi AI (Sangat Susah / Hard / Impossible)
+        // Diperlukan agar AI mengetahui struktur posisi taktis terbaik di atas papan
+        const pawnEval = [
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0],
+            [1.0, 1.0, 2.0, 3.0, 3.0, 2.0, 1.0, 1.0],
+            [0.5, 0.5, 1.0, 2.5, 2.5, 1.0, 0.5, 0.5],
+            [0.0, 0.0, 0.0, 2.0, 2.0, 0.0, 0.0, 0.0],
+            [0.5, -0.5, -1.0, 0.0, 0.0, -1.0, -0.5, 0.5],
+            [0.5, 1.0, 1.0, -2.0, -2.0, 1.0, 1.0, 0.5],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        ];
+
+        const knightEval = [
+            [-5.0, -4.0, -3.0, -3.0, -3.0, -3.0, -4.0, -5.0],
+            [-4.0, -2.0, 0.0, 0.0, 0.0, 0.0, -2.0, -4.0],
+            [-3.0, 0.0, 1.0, 1.5, 1.5, 1.0, 0.0, -3.0],
+            [-3.0, 0.5, 1.5, 2.0, 2.0, 1.5, 0.5, -3.0],
+            [-3.0, 0.0, 1.5, 2.0, 2.0, 1.5, 0.0, -3.0],
+            [-3.0, 0.5, 1.0, 1.5, 1.5, 1.0, 0.5, -3.0],
+            [-4.0, -2.0, 0.0, 0.5, 0.5, 0.0, -2.0, -4.0],
+            [-5.0, -4.0, -3.0, -3.0, -3.0, -3.0, -4.0, -5.0]
+        ];
+
+        const bishopEval = [
+            [-2.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -2.0],
+            [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0],
+            [-1.0, 0.0, 0.5, 1.0, 1.0, 0.5, 0.0, -1.0],
+            [-1.0, 0.5, 0.5, 1.0, 1.0, 0.5, 0.5, -1.0],
+            [-1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0, -1.0],
+            [-1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -1.0],
+            [-1.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.5, -1.0],
+            [-2.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -2.0]
+        ];
+
+        const rookEval = [
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+            [0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5],
+            [-0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.5],
+            [-0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.5],
+            [-0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.5],
+            [-0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.5],
+            [-0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.5],
+            [0.0, 0.0, 0.0, 0.5, 0.5, 0.0, 0.0, 0.0]
+        ];
+
+        const queenEval = [
+            [-2.0, -1.0, -1.0, -0.5, -0.5, -1.0, -1.0, -2.0],
+            [-1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0],
+            [-1.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.0, -1.0],
+            [-0.5, 0.0, 0.5, 0.5, 0.5, 0.5, 0.0, -0.5],
+            [0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.0, -0.5],
+            [-1.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, -1.0],
+            [-1.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, -1.0],
+            [-2.0, -1.0, -1.0, -0.5, -0.5, -1.0, -1.0, -2.0]
+        ];
+
+        const kingEval = [
+            [-3.0, -4.0, -4.0, -5.0, -5.0, -4.0, -4.0, -3.0],
+            [-3.0, -4.0, -4.0, -5.0, -5.0, -4.0, -4.0, -3.0],
+            [-3.0, -4.0, -4.0, -5.0, -5.0, -4.0, -4.0, -3.0],
+            [-3.0, -4.0, -4.0, -5.0, -5.0, -4.0, -4.0, -3.0],
+            [-2.0, -3.0, -3.0, -4.0, -4.0, -3.0, -3.0, -2.0],
+            [-1.0, -2.0, -2.0, -2.0, -2.0, -2.0, -2.0, -1.0],
+            [2.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 2.0],
+            [2.0, 3.0, 1.0, 0.0, 0.0, 1.0, 3.0, 2.0]
+        ];
+
+        // Event Listener Pemilihan Tingkat Kesulitan Laba
+        document.querySelectorAll(".diffBtn").forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll(".diffBtn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                difficulty = btn.dataset.diff;
+            };
+        });
+
+        // Event Listener Pilihan Warna Pemain
+        document.querySelectorAll(".colorBtn").forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll(".colorBtn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                playerColorPreference = btn.dataset.color;
+            };
+        });
+
+        // Jalur Utama Start Button
+        document.getElementById("startBtn").onclick = () => {
+            username = document.getElementById("username").value.trim();
+            if (!username) {
+                alert("Harap isi nama Anda terlebih dahulu!");
+                return;
+            }
+
+            // Kalkulasi preferensi warna
+            if (playerColorPreference === "random") {
+                humanColor = Math.random() < 0.5 ? "w" : "b";
+            } else {
+                humanColor = playerColorPreference;
+            }
+            aiColor = humanColor === "w" ? "b" : "w";
+
+            menu.classList.add("hidden");
+            game.classList.remove("hidden");
+
+            init();
+        };
+
+        // Navigasi Menu & Leaderboard
+        document.getElementById("menuBtn").onclick = () => {
+            game.classList.add("hidden");
+            menu.classList.remove("hidden");
+        };
+
+        document.getElementById("restartBtn").onclick = init;
+
+        document.getElementById("viewLeaderboardBtn").onclick = () => {
+            menu.classList.add("hidden");
+            leaderboardView.classList.remove("hidden");
+            renderLeaderboard();
+        };
+
+        document.getElementById("backToMenuFromLbBtn").onclick = () => {
+            leaderboardView.classList.add("hidden");
+            menu.classList.remove("hidden");
+        };
+
+        // Modal Trigger Action Button Click
+        document.getElementById("modalPlayAgainBtn").onclick = () => {
+            hideModal();
+            init();
+        };
+
+        document.getElementById("modalLobbyBtn").onclick = () => {
+            hideModal();
+            game.classList.add("hidden");
+            menu.classList.remove("hidden");
+        };
+
+        document.getElementById("modalLbBtn").onclick = () => {
+            hideModal();
+            game.classList.add("hidden");
+            leaderboardView.classList.remove("hidden");
+            renderLeaderboard();
+        };
+
+        document.getElementById("modalMenuBtn").onclick = () => {
+            hideModal();
+            game.classList.add("hidden");
+            menu.classList.remove("hidden");
+        };
+
+        function showModal(winnerMsg) {
+            modalWinnerLabel.textContent = winnerMsg;
+            gameOverModal.classList.remove("hidden");
+        }
+
+        function hideModal() {
+            gameOverModal.classList.add("hidden");
+        }
+
+        /* ===== INISIALISASI PAPAN CATUR UTAMA ===== */
+        function init() {
+            // Array Papan 8x8 Tradisional
+            // w=White, b=Black; p=Pawn, r=Rook, n=Knight, b=Bishop, q=Queen, k=King
+            board = [
+                ["br", "bn", "bb", "bq", "bk", "bb", "bn", "br"],
+                ["bp", "bp", "bp", "bp", "bp", "bp", "bp", "bp"],
+                ["", "", "", "", "", "", "", ""],
+                ["", "", "", "", "", "", "", ""],
+                ["", "", "", "", "", "", "", ""],
+                ["", "", "", "", "", "", "", ""],
+                ["wp", "wp", "wp", "wp", "wp", "wp", "wp", "wp"],
+                ["wr", "wn", "wb", "wq", "wk", "wb", "wn", "wr"]
+            ];
+
+            currentPlayer = "w"; // Putih selalu jalan pertama dalam catur internasional
+            selected = null;
+            gameOver = false;
+            moveHistoryData = [];
+            fullMoveCount = 1;
+            historyEl.innerHTML = "";
+
+            updateStatusText();
+            render();
+
+            // Jika AI adalah Putih, trigger langkah awal AI
+            if (aiColor === "w") {
+                setTimeout(triggerAiMove, 400);
+            }
+        }
+
+        function updateStatusText() {
+            if (gameOver) return;
+            let turnString = currentPlayer === "w" ? "Putih (White)" : "Hitam (Black)";
+            if (currentPlayer === humanColor) {
+                statusEl.textContent = "Giliran Anda: " + turnString;
+                statusEl.style.borderLeftColor = "#ca9b52";
+            } else {
+                statusEl.textContent = "Giliran AI berpikir... (" + turnString + ")";
+                statusEl.style.borderLeftColor = "#e04c4c";
+            }
+        }
+
+        /* ===== RENDERING ENGINE ===== */
+        function render() {
+            boardEl.innerHTML = "";
+
+            // Hitung langkah-langkah valid jika ada kotak terpilih untuk visual highlight hint
+            let legalMovesForSelected = [];
+            if (selected) {
+                legalMovesForSelected = getLegalMovesForPiece(selected.r, selected.c);
+            }
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const sq = document.createElement("div");
+                    sq.className = "square " + ((r + c) % 2 ? "dark theme-dark" : "light theme-dark");
+
+                    const p = board[r][c];
+
+                    if (p) {
+                        const el = document.createElement("div");
+                        el.className = "piece " + (p[0] === "w" ? "white-piece" : "black-piece");
+                        el.textContent = symbols[p];
+                        sq.appendChild(el);
+                    }
+
+                    // Highlight jika kotak ini sedang terpilih
+                    if (selected && selected.r === r && selected.c === c) {
+                        sq.classList.add("selected");
+                    }
+
+                    // Highlight hint pergerakan valid
+                    let isHint = legalMovesForSelected.some(m => m.tr === r && m.tc === c);
+                    if (isHint) {
+                        if (p) {
+                            sq.classList.add("highlight-capture");
+                        } else {
+                            sq.classList.add("highlight-move");
+                        }
+                    }
+
+                    sq.onclick = () => clickSquare(r, c);
+                    boardEl.appendChild(sq);
+                }
+            }
+        }
+
+        /* ===== INTERAKSI KLIK USER ===== */
+        function clickSquare(r, c) {
+            if (gameOver) return;
+            if (currentPlayer !== humanColor) return; // Kunci kontrol jika giliran AI
+
+            const p = board[r][c];
+
+            if (selected) {
+                // Cek apakah klik pada langkah valid
+                let legalMoves = getLegalMovesForPiece(selected.r, selected.c);
+                let moveIntent = legalMoves.find(m => m.tr === r && m.tc === c);
+
+                if (moveIntent) {
+                    executeMove(selected.r, selected.c, r, c);
+                    selected = null;
+                    return;
+                } else {
+                    // Batalkan seleksi jika klik kotak ilegal yang bukan bidak sendiri
+                    if (!p || p[0] !== humanColor) {
+                        selected = null;
+                        render();
+                        return;
+                    }
+                }
+            }
+
+            // Pilih bidak milik sendiri
+            if (p && p[0] === currentPlayer) {
+                selected = { r, c };
+                render();
+            }
+        }
+
+        /* ===== LOGIKA EKSEKUSI LANGKAH ===== */
+        function executeMove(fr, fc, tr, tc) {
+            const piece = board[fr][fc];
+            const target = board[tr][tc];
+
+            // Buat catatan notasi catur standar sederhana
+            let moveNotation = getNotation(piece, fr, fc, tr, tc, target);
+
+            // Proses Perpindahan pada Matriks Board
+            board[tr][tc] = piece;
+            board[fr][fc] = "";
+
+            // Aturan Khusus: Promosi Bidak Pion Otomatis Menjadi Ratu (Queen) jika mencapai ujung baris
+            if (piece === "wp" && tr === 0) board[tr][tc] = "wq";
+            if (piece === "bp" && tr === 7) board[tr][tc] = "bq";
+
+            // Rekam Riwayat Langkah
+            saveHistoryLog(moveNotation);
+
+            // Deteksi Kemenangan Mutlak: Jika Raja Dimakan (Aturan Arcade Sederhana)
+            if (target && target[1] === "k") {
+                let winnerName = currentPlayer === "w" ? "PUTIH" : "HITAM";
+                triggerGameOver(winnerName);
+                return;
+            }
+
+            // Pergantian Giliran Pemain
+            currentPlayer = currentPlayer === "w" ? "b" : "w";
+            updateStatusText();
+            render();
+
+            // Trigger AI jika giliran beralih ke bot
+            if (!gameOver && currentPlayer === aiColor) {
+                setTimeout(triggerAiMove, 300);
+            }
+        }
+
+        /* ===== GENERATOR NOTASI CATUR ===== */
+        function getNotation(piece, fr, fc, tr, tc, target) {
+            const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+            const rows = ["8", "7", "6", "5", "4", "3", "2", "1"];
+            let pName = piece[1].toUpperCase();
+            if (pName === "P") pName = "";
+            let action = target ? "x" : "-";
+            return pName + files[fc] + rows[fr] + action + files[tc] + rows[tr];
+        }
+
+        function saveHistoryLog(notation) {
+            if (currentPlayer === "w") {
+                moveHistoryData.push({ w: notation, b: "" });
+                renderHistoryUI();
+            } else {
+                if (moveHistoryData.length > 0) {
+                    moveHistoryData[moveHistoryData.length - 1].b = notation;
+                } else {
+                    moveHistoryData.push({ w: "", b: notation });
+                }
+                renderHistoryUI();
+                fullMoveCount++;
+            }
+        }
+
+        function renderHistoryUI() {
+            historyEl.innerHTML = "";
+            moveHistoryData.forEach((item, index) => {
+                const line = document.createElement("div");
+                line.className = "history-line";
+                line.innerHTML = `<span>${index + 1}.</span><span>${item.w}</span><span>${item.b}</span>`;
+                historyEl.appendChild(line);
+            });
+            historyEl.scrollTop = historyEl.scrollHeight;
+        }
+
+        /* ===== HANDLING GAME OVER SYSTEM ===== */
+        function triggerGameOver(winner) {
+            gameOver = true;
+            let actualWinnerTitle = "GAME OVER - " + winner + " MENANG!";
+            statusEl.textContent = actualWinnerTitle;
+
+            // Catat ke log sistem internal localstorage leaderboard
+            saveMatchToLeaderboard(username, difficulty, humanColor === "w" ? "Putih" : "Hitam", winner);
+
+            // Tampilkan Custom Pop Up UI Screen
+            showModal(winner + " MENANG SECARA MUTLAK!");
+        }
+
+        /* ===== CORE ENGINE VALIDASI HUKUM PERGERAKAN CATUR ===== */
+        function getAllLegalMoves(color) {
+            let moves = [];
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (board[r][c] && board[r][c][0] === color) {
+                        let pieceMoves = getLegalMovesForPiece(r, c);
+                        moves.push(...pieceMoves);
+                    }
+                }
+            }
+            return moves;
+        }
+
+        function getLegalMovesForPiece(r, c) {
+            const piece = board[r][c];
+            if (!piece) return [];
+
+            const color = piece[0];
+            const type = piece[1];
+            let moves = [];
+
+            // Arah pergerakan baris pion (Putih naik/minus, Hitam turun/plus)
+            const dir = color === "w" ? -1 : 1;
+            const startRow = color === "w" ? 6 : 1;
+
+            switch (type) {
+                case "p": // Pion Logic
+                    // Maju 1 Kotak kedepan
+                    if (isInBounds(r + dir, c) && !board[r + dir][c]) {
+                        moves.push({ fr: r, fc: c, tr: r + dir, tc: c });
+                        // Maju 2 Kotak Khusus dari Posisi Awal Mulai
+                        if (r === startRow && !board[r + (dir * 2)][c]) {
+                            moves.push({ fr: r, fc: c, tr: r + (dir * 2), tc: c });
+                        }
+                    }
+                    // Makan Serong Kiri & Kanan
+                    let captureCols = [c - 1, c + 1];
+                    captureCols.forEach(col => {
+                        if (isInBounds(r + dir, col)) {
+                            let targetPiece = board[r + dir][col];
+                            if (targetPiece && targetPiece[0] !== color) {
+                                moves.push({ fr: r, fc: c, tr: r + dir, tc: col });
+                            }
+                        }
+                    });
+                    break;
+
+                case "r": // Benteng (Rook)
+                    addSlidingMoves(moves, r, c, color, [[1, 0], [-1, 0], [0, 1], [0, -1]]);
+                    break;
+
+                case "b": // Gajah (Bishop)
+                    addSlidingMoves(moves, r, c, color, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
+                    break;
+
+                case "q": // Ratu (Queen)
+                    addSlidingMoves(moves, r, c, color, [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]);
+                    break;
+
+                case "n": // Kuda (Knight)
+                    let knightOffsets = [
+                        [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                        [1, -2], [1, 2], [2, -1], [2, 1]
+                    ];
+                    knightOffsets.forEach(off => {
+                        let tr = r + off[0], tc = c + off[1];
+                        if (isInBounds(tr, tc)) {
+                            if (!board[tr][tc] || board[tr][tc][0] !== color) {
+                                moves.push({ fr: r, fc: c, tr: tr, tc: tc });
+                            }
+                        }
+                    });
+                    break;
+
+                case "k": // Raja (King)
+                    let kingOffsets = [
+                        [-1, -1], [-1, 0], [-1, 1], [0, -1],
+                        [0, 1], [1, -1], [1, 0], [1, 1]
+                    ];
+                    kingOffsets.forEach(off => {
+                        let tr = r + off[0], tc = c + off[1];
+                        if (isInBounds(tr, tc)) {
+                            if (!board[tr][tc] || board[tr][tc][0] !== color) {
+                                moves.push({ fr: r, fc: c, tr: tr, tc: tc });
+                            }
+                        }
+                    });
+                    break;
+            }
+
+            return moves;
+        }
+
+        function addSlidingMoves(moves, r, c, color, directions) {
+            directions.forEach(d => {
+                let stepR = d[0];
+                let stepC = d[1];
+                let currR = r + stepR;
+                let currC = c + stepC;
+
+                while (isInBounds(currR, currC)) {
+                    let p = board[currR][currC];
+                    if (!p) {
+                        moves.push({ fr: r, fc: c, tr: currR, tc: currC });
+                    } else {
+                        if (p[0] !== color) {
+                            moves.push({ fr: r, fc: c, tr: currR, tc: currC });
+                        }
+                        break; // Terhalang bidak lain, stop loop jalur raycast ini
+                    }
+                    currR += stepR;
+                    currC += stepC;
+                }
+            });
+        }
+
+        function isInBounds(r, c) {
+            return r >= 0 && r < 8 && c >= 0 && c < 8;
+        }
+
+        /* ===== ARTIFICIAL INTELLIGENCE (AI) ENGINE ===== */
+        // Mengimplementasikan kombinasi Minimax, Heuristic Matrix, Pruning, & Randomizer sesuai Level Kesulitan
+        function triggerAiMove() {
+            if (gameOver) return;
+
+            let legalMoves = getAllLegalMoves(aiColor);
+            if (legalMoves.length === 0) {
+                let humanWinnerTitle = aiColor === "w" ? "HITAM" : "PUTIH";
+                triggerGameOver(humanWinnerTitle);
+                return;
+            }
+
+            let chosenMove = null;
+
+            if (difficulty === "easy") {
+                // Mode Easy: 85% Langkah Acak Murni, 15% Deteksi Skema Makan Langsung
+                let captureMoves = legalMoves.filter(m => board[m.tr][m.tc] !== "");
+                if (captureMoves.length > 0 && Math.random() < 0.15) {
+                    chosenMove = captureMoves[Math.floor(Math.random() * captureMoves.length)];
+                } else {
+                    chosenMove = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+                }
+            }
+            else if (difficulty === "medium") {
+                // Mode Medium: Algoritma Pencarian Evaluasi Posisi Kedalaman 1-Step (Greedy Heuristic Search)
+                chosenMove = selectBestMoveDepthOne(legalMoves);
+            }
+            else if (difficulty === "hard") {
+                // Mode Hard: Sangat Susah! Algoritma Minimax Kedalaman Komparatif Komplet 3 Tingkat dengan Alpha-Beta Pruning
+                chosenMove = runMinimaxAiDecision(3);
+            }
+            else if (difficulty === "impossible") {
+                // Mode Impossible: Brutal & Sangat Pintar! Kedalaman Pencarian Minimax Hingga Level 4
+                chosenMove = runMinimaxAiDecision(4);
+            }
+
+            // Jika terjadi anomali fallback kegagalan perhitungan algoritma, pilih acak yang aman
+            if (!chosenMove) {
+                chosenMove = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+            }
+
+            // Eksekusi Langkah Final Pilihan Otak AI
+            executeMove(chosenMove.fr, chosenMove.fc, chosenMove.tr, chosenMove.tc);
+        }
+
+        /* AI MEDIUM GENERATOR (DEPTH 1 EVAL) */
+        function selectBestMoveDepthOne(legalMoves) {
+            let bestScore = -99999;
+            let candidates = [];
+
+            legalMoves.forEach(m => {
+                // Simulasi Langkah Sementara
+                let backupTarget = board[m.tr][m.tc];
+                let backupSource = board[m.fr][m.fc];
+
+                board[m.tr][m.tc] = backupSource;
+                board[m.fr][m.fc] = "";
+
+                // Evaluasi Nilai Keadaan Papan dari Sudut Pandang AI
+                let currentEvaluationScore = evaluateBoardState();
+
+                // Kembalikan Posisi Papan
+                board[m.fr][m.fc] = backupSource;
+                board[m.tr][m.tc] = backupTarget;
+
+                if (currentEvaluationScore > bestScore) {
+                    bestScore = currentEvaluationScore;
+                    candidates = [m];
+                } else if (currentEvaluationScore === bestScore) {
+                    candidates.push(m);
+                }
+            });
+
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        /* AI HARD & IMPOSSIBLE GENERATOR (MINIMAX ALPHA-BETA PRUNING) */
+        function runMinimaxAiDecision(maxDepth) {
+            let bestScore = -999999;
+            let bestMovesFound = [];
+            let moves = getAllLegalMoves(aiColor);
+
+            // Pengurutan awal agar pruning bekerja jauh lebih cepat secara eksponensial
+            moves.sort((a, b) => {
+                let valA = board[a.tr][a.tc] ? getPieceValue(board[a.tr][a.tc][1]) : 0;
+                let valB = board[b.tr][b.tc] ? getPieceValue(board[b.tr][b.tc][1]) : 0;
+                return valB - valA;
+            });
+
+            moves.forEach(m => {
+                let backupTarget = board[m.tr][m.tc];
+                let backupSource = board[m.fr][m.fc];
+
+                // Jalankan Simulasi Langkah
+                board[m.tr][m.tc] = backupSource;
+                board[m.fr][m.fc] = "";
+
+                // Panggil Fungsi Rekursif Minimax
+                let currentMoveScore = minimaxRecursive(maxDepth - 1, -1000000, 1000000, false);
+
+                // Undo Simulasi Langkah
+                board[m.fr][m.fc] = backupSource;
+                board[m.tr][m.tc] = backupTarget;
+
+                if (currentMoveScore > bestScore) {
+                    bestScore = currentMoveScore;
+                    bestMovesFound = [m];
+                } else if (currentMoveScore === bestScore) {
+                    bestMovesFound.push(m);
+                }
+            });
+
+            return bestMovesFound[Math.floor(Math.random() * bestMovesFound.length)];
+        }
+
+        function minimaxRecursive(depth, alpha, beta, isMaximizingPlayer) {
+            if (depth === 0) {
+                return evaluateBoardState();
+            }
+
+            let activeColor = isMaximizingPlayer ? aiColor : humanColor;
+            let moves = getAllLegalMoves(activeColor);
+
+            if (moves.length === 0) {
+                return isMaximizingPlayer ? -99999 : 99999;
+            }
+
+            if (isMaximizingPlayer) {
+                let maxEval = -1000000;
+                for (let i = 0; i < moves.length; i++) {
+                    let m = moves[i];
+                    let backupTarget = board[m.tr][m.tc];
+                    let backupSource = board[m.fr][m.fc];
+
+                    board[m.tr][m.tc] = backupSource;
+                    board[m.fr][m.fc] = "";
+
+                    let evaluation = minimaxRecursive(depth - 1, alpha, beta, false);
+
+                    board[m.fr][m.fc] = backupSource;
+                    board[m.tr][m.tc] = backupTarget;
+
+                    maxEval = Math.max(maxEval, evaluation);
+                    alpha = Math.max(alpha, evaluation);
+                    if (beta <= alpha) {
+                        break; // Alpha-Beta Cut-off Pruning
+                    }
+                }
+                return maxEval;
+            } else {
+                let minEval = 1000000;
+                for (let i = 0; i < moves.length; i++) {
+                    let m = moves[i];
+                    let backupTarget = board[m.tr][m.tc];
+                    let backupSource = board[m.fr][m.fc];
+
+                    board[m.tr][m.tc] = backupSource;
+                    board[m.fr][m.fc] = "";
+
+                    let evaluation = minimaxRecursive(depth - 1, alpha, beta, true);
+
+                    board[m.fr][m.fc] = backupSource;
+                    board[m.tr][m.tc] = backupTarget;
+
+                    minEval = Math.min(minEval, evaluation);
+                    beta = Math.min(beta, evaluation);
+                    if (beta <= alpha) {
+                        break; // Alpha-Beta Cut-off Pruning
+                    }
+                }
+                return minEval;
+            }
+        }
+
+        /* FUNGSI EVALUASI MATRIKS UTAMA PAPAN CATUR */
+        function evaluateBoardState() {
+            let totalScore = 0;
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (board[r][c]) {
+                        totalScore += getPieceAbsoluteValue(board[r][c], r, c);
+                    }
+                }
+            }
+            return totalScore;
+        }
+
+        function getPieceAbsoluteValue(piece, r, c) {
+            let color = piece[0];
+            let type = piece[1];
+
+            let baseValue = getPieceValue(type);
+            let positionBonus = 0;
+
+            // Ambil nilai matriks bonus taktis posisional berdasarkan jenis bidak
+            switch (type) {
+                case "p":
+                    positionBonus = color === "w" ? pawnEval[r][c] : pawnEval[7 - r][c];
+                    break;
+                case "n":
+                    positionBonus = color === "w" ? knightEval[r][c] : knightEval[7 - r][c];
+                    break;
+                case "b":
+                    positionBonus = color === "w" ? bishopEval[r][c] : bishopEval[7 - r][c];
+                    break;
+                case "r":
+                    positionBonus = color === "w" ? rookEval[r][c] : rookEval[7 - r][c];
+                    break;
+                case "q":
+                    positionBonus = color === "w" ? queenEval[r][c] : queenEval[7 - r][c];
+                    break;
+                case "k":
+                    positionBonus = color === "w" ? kingEval[r][c] : kingEval[7 - r][c];
+                    break;
+            }
+
+            let absoluteSum = baseValue + positionBonus;
+            // Jika bidak milik AI, beri nilai positif, jika milik lawan manusia beri nilai negatif
+            return color === aiColor ? absoluteSum : -absoluteSum;
+        }
+
+        function getPieceValue(type) {
+            switch (type) {
+                case "p": return 10;
+                case "n": return 30;
+                case "b": return 30;
+                case "r": return 50;
+                case "q": return 90;
+                case "k": return 9000;
+                default: return 0;
+            }
+        }
+
+        /* ===== LOCAL STORAGE LEADERBOARD CONTROLLER ===== */
+        function saveMatchToLeaderboard(name, diff, color, winner) {
+            let matches = JSON.parse(localStorage.getItem("chess_leaderboard")) || [];
+            let newRecord = {
+                name: name || "Anonymous",
+                difficulty: diff.toUpperCase(),
+                color: color,
+                status: winner.includes(color.toUpperCase()) ? "MENANG" : "KALAH"
+            };
+            matches.unshift(newRecord); // Tambah data terbaru ke baris teratas
+            localStorage.setItem("chess_leaderboard", JSON.stringify(matches));
+        }
+
+        function renderLeaderboard() {
+            leaderboardBody.innerHTML = "";
+            let matches = JSON.parse(localStorage.getItem("chess_leaderboard")) || [];
+
+            if (matches.length === 0) {
+                leaderboardBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#777;">Belum ada riwayat pertempuran.</td></tr>`;
+                return;
+            }
+
+            matches.forEach((m, idx) => {
+                let tr = document.createElement("tr");
+                let statusStyle = m.status === "MENANG" ? "color:#28d470; font-weight:bold;" : "color:#e04c4c;";
+                tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td>${m.difficulty}</td>
+            <td>${m.color}</td>
+            <td style="${statusStyle}">${m.status}</td>
+        `;
+                leaderboardBody.appendChild(tr);
+            });
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+
+</body>
+
+</html>
